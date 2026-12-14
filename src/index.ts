@@ -33,14 +33,6 @@ void (async () => {
 		setOutputMode('verbose');
 	}
 
-	// Inquirer.js throws ExitPromptError in case of force close (^C, ^D).
-	process.on('uncaughtException', error => {
-		if (error.name === 'ExitPromptError') {
-			console.log('\nGood Bye.');
-			process.exit(0);
-		}
-	});
-
 	if (args['_unknown'].length) handleUnknownArgs();
 
 	if (args['version']) {
@@ -185,4 +177,12 @@ void (async () => {
 			error(String(e));
 		}
 	}
-})();
+})().catch((err: unknown) => {
+	// Inquirer throws ExitPromptError when the user cancels a prompt.
+	if (err instanceof Error && err.name === 'ExitPromptError') {
+		console.log('\nGood Bye.');
+		return;
+	}
+
+	error(String(err));
+});
