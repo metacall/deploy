@@ -1,5 +1,5 @@
 import { Plans } from '@metacall/protocol/plan';
-import { basename } from 'path';
+import { basename, resolve } from 'path';
 import { ArgumentConfig, parse, ParseOptions } from 'ts-command-line-args';
 
 export enum InspectFormat {
@@ -221,7 +221,7 @@ const args = ((): CLIArgs & { _unknown: Array<string> } => {
 
 	// Initialize default project name
 	if (parsedArgs['projectName'] === '') {
-		parsedArgs['projectName'] = basename(parsedArgs['workdir']);
+		parsedArgs['projectName'] = basename(resolve(parsedArgs['workdir']));
 	}
 
 	return { _unknown: [], ...parsedArgs };
