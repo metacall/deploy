@@ -90,7 +90,7 @@ void (async () => {
 
 	if (args['delete']) return await deleteDeployBySelection(api);
 
-	if (args['force']) await force(api);
+	if (args['force'] && !args['dryRun']) await force(api);
 
 	const planSelected: Plans = args['dev'] ? Plans.Essential : await plan(api);
 
