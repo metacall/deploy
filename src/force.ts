@@ -1,15 +1,31 @@
 import { Deployment } from '@metacall/protocol/deployment';
+import { Plans } from '@metacall/protocol/plan';
 import { API as APIInterface } from '@metacall/protocol/protocol';
 import args from './cli/args';
 import { error, info } from './cli/messages';
 import { deleteDeploy } from './delete';
 
+const deploymentSuffix = () =>
+	args['addrepo']
+		? args['addrepo'].split('com/')[1]?.split('/').join('-')
+		: args['projectName'].toLowerCase();
+
+export const forcePreviewPlan = async (api: APIInterface): Promise<Plans> => {
+	const suffix = deploymentSuffix();
+	const subscription = (await api.listSubscriptionsDeploys()).find(
+		dep => dep.deploy === suffix
+	);
+	if (!subscription?.plan) {
+		return error('No active plan found for the deployment to replace.');
+	}
+
+	return subscription.plan;
+};
+
 export const force = async (api: APIInterface): Promise<string> => {
 	info('Trying to deploy forcefully!');
 
-	const suffix = args['addrepo']
-		? args['addrepo']?.split('com/')[1].split('/').join('-')
-		: args['projectName'].toLowerCase();
+	const suffix = deploymentSuffix();
 
 	let res = '';
 

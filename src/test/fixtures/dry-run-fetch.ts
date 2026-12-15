@@ -6,7 +6,7 @@ globalThis.fetch = (input): Promise<Response> => {
 			return Promise.resolve(new Response('true'));
 		case '/api/billing/list-subscriptions':
 			return Promise.resolve(
-				new Response('[{"deploy":"demo","plan":"Essential"}]')
+				new Response('[{"deploy":"demo","plan":"Premium"}]')
 			);
 		case '/api/inspect':
 			return Promise.resolve(

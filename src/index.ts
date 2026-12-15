@@ -17,7 +17,7 @@ import { handleUnknownArgs } from './cli/unknown';
 import validateToken from './cli/validateToken';
 import { deleteDeployBySelection } from './delete';
 import { deployFromRepository, deployPackage, ErrorCode } from './deploy';
-import { force } from './force';
+import { force, forcePreviewPlan } from './force';
 import { listPlans } from './listPlans';
 import { logout } from './logout';
 import { plan } from './plan';
@@ -92,7 +92,13 @@ void (async () => {
 
 	if (args['force'] && !args['dryRun']) await force(api);
 
-	const planSelected: Plans = args['dev'] ? Plans.Essential : await plan(api);
+	let planSelected = Plans.Essential;
+	if (!args['dev']) {
+		planSelected =
+			args['force'] && args['dryRun']
+				? await forcePreviewPlan(api)
+				: await plan(api);
+	}
 
 	debug(`Selected plan: ${planSelected}`);
 
