@@ -1,4 +1,4 @@
-import { doesNotMatch, match } from 'assert';
+import { doesNotMatch, match, rejects } from 'assert';
 import { rm } from 'fs/promises';
 import { join } from 'path';
 import { createTmpDirectory, runWithInput } from './cli';
@@ -59,6 +59,33 @@ describe('Unit Test Dry Run', () => {
 			doesNotMatch(output, /Deployment deletion requested/);
 			match(output, /Would deploy directory:/);
 			match(output, /Plan: Premium/);
+		} finally {
+			await rm(directory, { recursive: true, force: true });
+		}
+	});
+	it('Should reject a forced cloud preview if only the billing record exists', async () => {
+		const directory = await createTmpDirectory();
+		try {
+			await rejects(
+				runWithInput(
+					'dist/index.js',
+					[
+						'--dryRun',
+						'--force',
+						'--projectName=demo',
+						`--workdir=${directory}`,
+						`--confDir=${directory}`
+					],
+					[],
+					{
+						NODE_OPTIONS: fetchStub,
+						METACALL_API_KEY: 'offline-test',
+						DRY_RUN_TEST_MISSING_DEPLOYMENT: 'true'
+					},
+					false
+				).promise,
+				/No existing deployment found to replace/
+			);
 		} finally {
 			await rm(directory, { recursive: true, force: true });
 		}

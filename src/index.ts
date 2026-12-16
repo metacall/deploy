@@ -96,7 +96,7 @@ void (async () => {
 	if (!args['dev']) {
 		planSelected =
 			args['force'] && args['dryRun']
-				? await forcePreviewPlan(api)
+				? await forcePreviewPlan(api, config)
 				: await plan(api);
 	}
 
