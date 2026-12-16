@@ -1,5 +1,6 @@
 import { Plans } from '@metacall/protocol/plan';
-import { basename } from 'path';
+import { realpathSync } from 'fs';
+import { basename, resolve } from 'path';
 import { ArgumentConfig, parse, ParseOptions } from 'ts-command-line-args';
 
 export enum InspectFormat {
@@ -221,7 +222,17 @@ const args = ((): CLIArgs & { _unknown: Array<string> } => {
 
 	// Initialize default project name
 	if (parsedArgs['projectName'] === '') {
-		parsedArgs['projectName'] = basename(parsedArgs['workdir']);
+		const workdir = parsedArgs['workdir'];
+		const lastComponent = basename(workdir);
+		let name = basename(resolve(workdir));
+		if (lastComponent === '.' || lastComponent === '..') {
+			try {
+				name = basename(realpathSync.native(workdir));
+			} catch {
+				// Workdir validation reports inaccessible or invalid paths.
+			}
+		}
+		parsedArgs['projectName'] = name;
 	}
 
 	return { _unknown: [], ...parsedArgs };
